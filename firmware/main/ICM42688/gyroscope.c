@@ -8,6 +8,7 @@
 
 #include "gyroscope.h"
 
+// Helper function to convert register bit value GYRO_CONFIG0 to full scale
 static float convert_fs(uint8_t fs)
 {
     switch (fs)
@@ -33,6 +34,7 @@ static float convert_fs(uint8_t fs)
     }
 }
 
+// Helper function to convert register bit value GYRO_CONFIG0 to output data range
 static float convert_odr(uint8_t odr)
 {
     switch (odr)
@@ -66,7 +68,7 @@ static float convert_odr(uint8_t odr)
     }
 }
 
-// converts the IMU reading from the accelerometer into mm/s^2
+// converts the IMU reading from the gyroscope into dps
 static float convert_gyro(ICM42688 *imuhdl, uint8_t upper_byte, uint8_t lower_byte)
 {
     int16_t gyro_bit = ((uint16_t)upper_byte << 8) | lower_byte;
@@ -87,6 +89,7 @@ float gyroscope_get_fs(ICM42688 *imuhdl)
     return convert_fs(imuhdl->gyro_fs);
 }
 
+// set the full scale value on IMU, using the bit value in register GYRO_CONFIG0
 float gyroscope_set_fs(ICM42688 *imuhdl, uint8_t value)
 {
     uint8_t buffer[1];
@@ -124,6 +127,7 @@ float gyroscope_get_odr(ICM42688 *imuhdl)
     return convert_odr(imuhdl->gyro_odr);
 }
 
+// set the output data rate on IMU, using the bit value in register GYRO_CONFIG0
 float gyroscope_set_odr(ICM42688 *imuhdl, uint8_t value)
 {
     uint8_t buffer[1];
@@ -147,6 +151,8 @@ float gyroscope_set_odr(ICM42688 *imuhdl, uint8_t value)
     imuhdl->gyro_odr = value;
     return convert_odr(imuhdl->gyro_odr);
 }
+
+// reads the accelerometer value, returns the raw 16-bit value
 
 int16_t gyroscope_x(ICM42688 *imuhdl)
 {

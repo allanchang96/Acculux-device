@@ -10,8 +10,12 @@
 #include "ICM42688.h"
 
 #define ADDRESS_BITS 8
+
+// Both SPI_MODE 0 and 3 should work
 #define SPI_MODE 3
+// Datasheet max is 24 Mhz but currently the bottleneck is the algorithm and serial bus across USB
 #define CLOCK_SPEED 8000000
+
 
 esp_err_t icm42688_add_device(spi_host_device_t host_id, int cs_io_num, ICM42688 *imuhdl)
 {
@@ -28,6 +32,7 @@ esp_err_t icm42688_add_device(spi_host_device_t host_id, int cs_io_num, ICM42688
     // is delay needed before reading from device?
     vTaskDelay(100 / portTICK_PERIOD_MS);
 
+    // load default accelerometer and gyroscope information into ICM42688 data structure
     accelerometer_get_fs(imuhdl);
     accelerometer_get_odr(imuhdl);
     gyroscope_get_fs(imuhdl);

@@ -8,6 +8,7 @@
 
 #include "accelerometer.h"
 
+// Helper function to convert register bit value ACCEL_CONFIG0 to full scale
 static float convert_fs(uint8_t fs)
 {
     switch (fs)
@@ -25,6 +26,7 @@ static float convert_fs(uint8_t fs)
     }
 }
 
+// Helper function to convert register bit value ACCEL_CONFIG0 to output data range
 static float convert_odr(uint8_t odr)
 {
     switch (odr)
@@ -72,6 +74,7 @@ static float convert_accel(ICM42688 *imuhdl, uint8_t upper_byte, uint8_t lower_b
     return accel;
 }
 
+// reads full scale value from IMU and stores it in ICM42688 object for quick retrieval
 float accelerometer_get_fs(ICM42688 *imuhdl)
 {
     uint8_t buffer[1];
@@ -85,6 +88,7 @@ float accelerometer_get_fs(ICM42688 *imuhdl)
     return convert_fs(imuhdl->accel_fs);
 }
 
+// set the full scale value on IMU, using the bit value in register ACCEL_CONFIG0
 float accelerometer_set_fs(ICM42688 *imuhdl, uint8_t value)
 {
     uint8_t buffer[1];
@@ -109,6 +113,7 @@ float accelerometer_set_fs(ICM42688 *imuhdl, uint8_t value)
     return convert_fs(imuhdl->accel_fs);
 }
 
+// reads output data rate from IMU and stores it in ICM42688 object for quick retrieval
 float accelerometer_get_odr(ICM42688 *imuhdl)
 {
     uint8_t buffer[1];
@@ -122,6 +127,7 @@ float accelerometer_get_odr(ICM42688 *imuhdl)
     return convert_odr(imuhdl->accel_odr);
 }
 
+// set the output data rate on IMU, using the bit value in register ACCEL_CONFIG0
 float accelerometer_set_odr(ICM42688 *imuhdl, uint8_t value)
 {
     uint8_t buffer[1];
@@ -145,6 +151,8 @@ float accelerometer_set_odr(ICM42688 *imuhdl, uint8_t value)
     imuhdl->accel_odr = value;
     return convert_odr(imuhdl->accel_odr);
 }
+
+// reads the accelerometer value, returns the raw 16-bit value
 
 int16_t accelerometer_x(ICM42688 *imuhdl)
 {

@@ -74,8 +74,11 @@ void update_ADC(i2c_master_dev_handle_t dev_handle_left, i2c_master_dev_handle_t
 
     adc_status = !adc_status;
 
-    // Setup the ADC for the next read;
+    // Setup the ADC for the next read
+    // write to config register
     buffer[0] = 0b01;
+    // switch ADC to read, default settings except uses continuous-conversion mode to get the latest ADC reading
+    // refer to ADIS1015 datasheet
     buffer[1] = 0b11000100 | ((uint8_t)adc_status << 4);
     buffer[2] = 0b10000011;
     ESP_ERROR_CHECK(i2c_master_transmit(dev_handle_left, buffer, 3, -1));
@@ -84,6 +87,7 @@ void update_ADC(i2c_master_dev_handle_t dev_handle_left, i2c_master_dev_handle_t
 
 static void IRAM_ATTR gpio_isr_handler(void *arg)
 {
+    // from sample code for interrupt based gpio trigger
     ICM42688 *imuhdl = (ICM42688*) arg;
     xQueueSendFromISR(gpio_evt_queue, &imuhdl, NULL);
 }
@@ -97,6 +101,7 @@ static void gpio_task(void* arg)
     {
         if (xQueueReceive(gpio_evt_queue, &imu0hdl, portMAX_DELAY) && xQueueReceive(gpio_evt_queue, &imu1hdl, portMAX_DELAY)) 
         {
+            // if using fwrite to write raw bits, need to run fflush(), please confirm
             /*
             int16_t imu_arr[] = {accelerometer_x(imu0hdl), accelerometer_y(imu0hdl), accelerometer_z(imu0hdl),
             gyroscope_x(imu0hdl), gyroscope_y(imu0hdl), gyroscope_z(imu0hdl),
@@ -108,6 +113,8 @@ static void gpio_task(void* arg)
             fwrite(f_arr, sizeof(int16_t), 4, stdout);
             fwrite("\n", sizeof(char), 1, stdout);
             */
+
+            // temporary implementation of the probe LED lighting up during a scan
             if (gpio_get_level(GPIO_EXT_BTN) && counter == 0)
             {
                 gpio_set_level(GPIO_EXT_LED, 1);
@@ -136,6 +143,7 @@ static void gpio_task(void* arg)
 
 void app_main(void)
 {
+    // does not seem to affect the data transfer rate as it is serial over USB
     uart_set_baudrate(UART_NUM_0, 5000000);
 
     gpio_config_t io_conf = {
@@ -159,6 +167,7 @@ void app_main(void)
 
 
     // 1kHz=6, 100Hz=8, 6 is too fast for 5mbaud
+    // 500Hz = 15
     int acc_odr = 15;
     int gyr_odr = 15;
 
@@ -179,7 +188,7 @@ void app_main(void)
     icm42688_write_register(imu0hdl.devhdl, DEVICE_CONFIG, buffer, 1);
     vTaskDelay(1000/ portTICK_PERIOD_MS);
 
-    // this changes the ODR to 1kHz (6), 100Hz(8).
+    // this changes the ODR to 1kHz (6), 100Hz(8), 500Hz(15).
     accelerometer_set_odr(&imu0hdl, acc_odr);
     gyroscope_set_odr(&imu0hdl, gyr_odr);
 
@@ -205,7 +214,7 @@ void app_main(void)
     icm42688_write_register(imu1hdl.devhdl, DEVICE_CONFIG, buffer, 1);
     vTaskDelay(1000/ portTICK_PERIOD_MS);
 
-    // this changes the ODR to 100Hz.
+    // this changes the ODR to 1kHz (6), 100Hz(8), 500Hz(15).
     accelerometer_set_odr(&imu1hdl, acc_odr);
     gyroscope_set_odr(&imu1hdl, gyr_odr);
 
@@ -269,6 +278,7 @@ void app_main(void)
     i2c_master_dev_handle_t dev_handle_right;
     i2c_master_dev_handle_t dev_handle_left;
 
+    // registering ADIS1015
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = 0x48,

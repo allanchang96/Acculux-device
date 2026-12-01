@@ -23,6 +23,8 @@ import breast
 class ESKF:
 
     counter = 0
+
+    # r_imu0 and r_imu1 are the postion of the individual IMU after a reset
     r_imu0 = np.array([config.IMU0_OFFSET,
                       0.0,
                       config.PCB_OFFSET])
@@ -38,13 +40,15 @@ class ESKF:
         self.state = ProbeState()
 
         # Error covariance matrix
-        # 15 error states:
+        # 21 error states:
         #
-        # dp (3)
-        # dv (3)
-        # dtheta (3)
-        # dba (3)
-        # dbg (3)
+        # dp (3) Position
+        # dv (3) Velocity
+        # dtheta (3) Orientation
+        # dba0 (3) IMU0 accel bias
+        # dbg0 (3) IMU0 gyro bias
+        # dba1 (3) IMU1 accel bias
+        # dba1 (3) IMU1 gyro bias
         #
         self.P = np.eye(21)
 
@@ -93,7 +97,7 @@ class ESKF:
             - 0 # dw r R ≈ 0
             - np.cross(gyro0_corrected,
                         np.cross(gyro0_corrected,
-                                self.r_imu0))
+                                self.r_imu0)) # centripedal acceleration
         )
 
         accel1_corrected = (
@@ -102,9 +106,10 @@ class ESKF:
             - 0 # dw r R ≈ 0
             - np.cross(gyro1_corrected,
                        np.cross(gyro1_corrected,
-                                self.r_imu1))
+                                self.r_imu1)) # centripedal acceleration
         )
 
+        # use the mid_point between the two IMUs
         gyro_corrected = (gyro0_corrected + gyro1_corrected) / 2
         accel_corrected = (accel0_corrected + accel1_corrected) / 2
 
@@ -157,6 +162,8 @@ class ESKF:
             dt
         )
 
+        # potentially use orientation to project a point on the breast
+        # use the breast to correct the position estimate
         '''
         if self.counter >= 1:
             position = breast.get_projection(self.state.quaternion)
@@ -233,6 +240,8 @@ class ESKF:
         )
     
     def update_ellipsoid(self):
+
+        # predict position datapoint lies on the breast surface
 
         p = self.state.position
 
@@ -346,7 +355,7 @@ class ESKF:
         )
 
 
-        # Bias correction
+        # Bias correction, causes bias to diverge significantly
         #self.state.accel_bias += dba
         #self.state.gyro_bias += dbg
 

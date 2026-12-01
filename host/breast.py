@@ -68,6 +68,8 @@ def get_projection(q, offset=0, probe=False):
         (z ** 2) / (c ** 2)
     )
     vz = scale * vz
+
+    # added functionality to get projection of the individual IMU if necessary
     if not probe:
         if offset != 0:
             vz[0] += offset

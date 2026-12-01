@@ -286,7 +286,7 @@ class Serial_Parser(QObject):
                 if window.scanning:
                     window.plot3D.update_data_point(
                         breast.get_projection(state.quaternion),
-                        (0, 0.5, 0, 1),
+                        (0, 0.5, 0, 1), # green
                     )
                 else:
                     window.plot3D.update_data_point(

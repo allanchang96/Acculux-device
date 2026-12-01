@@ -66,7 +66,7 @@ class Force:
 
     def convert(self, raw):
 
-        # ignore broken force
+        # ignore broken force sensor on probe
         raw = np.delete(raw, 2)
 
         if self.gain is None:

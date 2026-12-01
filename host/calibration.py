@@ -1,6 +1,11 @@
 import numpy as np
 from quaternion import Quaternion
 
+'''
+WARNING
+The calibration methodology deployed in this code results in
+significant position drift.
+'''
 
 class IMUCalibration:
 
@@ -19,7 +24,7 @@ class IMUCalibration:
         self,
         measurements
     ):
-
+        # measurements: array of accel and gyro samples
         accel_values = []
         gyro_values = []
 
